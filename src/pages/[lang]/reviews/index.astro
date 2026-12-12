@@ -1,0 +1,29 @@
+---
+import Base from '../../../layouts/Base.astro';
+import ReviewCard from '../../../components/ReviewCard.astro';
+import { LANGS, T, other, url, type Lang } from '../../../i18n';
+import { getReviews } from '../../../lib/content';
+
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const t = T[lang];
+const reviews = await getReviews(lang);
+---
+<Base lang={lang} title={t.reviews} description={t.reviewsIntro} alt={url(other(lang), 'reviews')}>
+  <section class="band page-head">
+    <div class="wrap">
+      <h1>{t.reviews}</h1>
+      <p>{t.reviewsIntro}</p>
+    </div>
+  </section>
+  <section class="band">
+    <div class="wrap">
+      {reviews.length
+        ? <div class="rgrid">{reviews.map((r) => <ReviewCard entry={r} lang={lang} />)}</div>
+        : <p class="empty">{t.noReviews}</p>}
+    </div>
+  </section>
+</Base>

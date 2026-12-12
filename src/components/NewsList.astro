@@ -1,16 +1,19 @@
 ---
-// A titled list of news cards with category tabs. Used by /news and /news/category/...
+// A titled list of news cards with category tabs. Used by the news and category pages.
 import NewsCard from './NewsCard.astro';
 import { CATEGORIES, type Category } from '../config';
+import { T, url, type Lang } from '../i18n';
 import type { News } from '../lib/content';
 
 interface Props {
+  lang: Lang;
   title: string;
   intro: string;
   items: News[];
   current?: Category;
 }
-const { title, intro, items, current } = Astro.props;
+const { lang, title, intro, items, current } = Astro.props;
+const t = T[lang];
 ---
 <section class="band page-head">
   <div class="wrap">
@@ -20,14 +23,14 @@ const { title, intro, items, current } = Astro.props;
 </section>
 <section class="band">
   <div class="wrap">
-    <nav class="tabs" aria-label="News categories" style="margin-bottom:28px">
-      <a href="/news" aria-current={!current ? 'page' : undefined}>All</a>
+    <nav class="tabs" aria-label={t.topics} style="margin-bottom:28px">
+      <a href={url(lang, 'news')} aria-current={!current ? 'page' : undefined}>{t.all}</a>
       {Object.entries(CATEGORIES).map(([k, v]) => (
-        <a href={`/news/category/${k}`} aria-current={current === k ? 'page' : undefined}>{v}</a>
+        <a href={url(lang, `news/category/${k}`)} aria-current={current === k ? 'page' : undefined}>{v[lang]}</a>
       ))}
     </nav>
     {items.length
-      ? <div class="cards">{items.map((n) => <NewsCard entry={n} />)}</div>
-      : <p class="empty">No stories here yet.</p>}
+      ? <div class="cards">{items.map((n) => <NewsCard entry={n} lang={lang} />)}</div>
+      : <p class="empty">{t.none}</p>}
   </div>
 </section>

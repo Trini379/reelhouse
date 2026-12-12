@@ -1,58 +1,70 @@
 ---
 import '../styles/global.css';
 import { SITE, CATEGORIES } from '../config';
+import { T, other, url, type Lang } from '../i18n';
 import { usingTmdb } from '../lib/tmdb';
 
 interface Props {
+  lang: Lang;
   title?: string;
   description?: string;
   image?: string;
+  /** Address of this same page in the other language (defaults to its home page). */
+  alt?: string;
 }
-const { title, description = SITE.description, image } = Astro.props;
-const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name}: ${SITE.tagline}`;
-const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const { lang, title, description, image, alt } = Astro.props;
+const t = T[lang];
+const name = SITE.name[lang];
+const fullTitle = title ? `${title} | ${name}` : `${name}: ${t.tagline}`;
+const desc = description ?? t.description;
+const path = Astro.url.pathname.replace(/\/$/, '');
+const altHref = alt ?? url(other(lang));
 const nav = [
-  ['/news', 'News'],
-  ['/movies', 'Movies'],
-  ['/reviews', 'Reviews'],
-  ['/movies#coming', 'Coming soon'],
+  [url(lang, 'news'), t.nav.news],
+  [url(lang, 'movies'), t.nav.movies],
+  [url(lang, 'reviews'), t.nav.reviews],
+  [`${url(lang, 'movies')}#coming`, t.nav.coming],
 ];
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 <!doctype html>
-<html lang="en">
+<html lang={lang}>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>{fullTitle}</title>
-  <meta name="description" content={description} />
+  <meta name="description" content={desc} />
   <link rel="canonical" href={canonical} />
+  <link rel="alternate" hreflang={other(lang)} href={new URL(altHref, Astro.site)} />
+  <link rel="alternate" hreflang={lang} href={canonical} />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <link rel="alternate" type="application/rss+xml" title={`${SITE.name} news`} href="/rss.xml" />
+  <link rel="alternate" type="application/rss+xml" title={name} href={url(lang, 'rss.xml')} />
   <meta property="og:title" content={fullTitle} />
-  <meta property="og:description" content={description} />
+  <meta property="og:description" content={desc} />
   <meta property="og:type" content="website" />
+  <meta property="og:locale" content={lang === 'te' ? 'te_IN' : 'en_IN'} />
   {image && <meta property="og:image" content={new URL(image, Astro.site)} />}
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Noto+Sans+Telugu:wght@400;500;700&family=Ramabhadra&display=swap" rel="stylesheet" />
 </head>
 <body>
-  <a class="skip" href="#main">Skip to content</a>
+  <a class="skip" href="#main">{t.skip}</a>
   <header class="top">
     <nav class="nav" aria-label="Main">
-      <a class="logo" href="/">
-        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="9" width="26" height="18" rx="3" fill="#fff"/><path d="M3 9l5-6h5l-5 6zm9 0l5-6h5l-5 6zm9 0l5-6h3v2l-3 4z" fill="#ffd23f"/><path d="M13 14v8l7-4z" fill="#b3122e"/></svg>
-        {SITE.name}
+      <a class="logo" href={url(lang)}>
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="9" width="26" height="18" rx="3" fill="#fff"/><path d="M3 9l5-6h5l-5 6zm9 0l5-6h5l-5 6zm9 0l5-6h3v2l-3 4z" fill="#f2b705"/><path d="M13 14v8l7-4z" fill="#b3122e"/></svg>
+        {name}
       </a>
       <div class="links">
         {nav.map(([href, label]) => (
-          <a href={href} aria-current={path === href || (href !== '/' && !href.includes('#') && path.startsWith(href)) ? 'page' : undefined}>{label}</a>
+          <a href={href} aria-current={!href.includes('#') && (path === href || path.startsWith(href + '/')) ? 'page' : undefined}>{label}</a>
         ))}
       </div>
-      <form class="search" action="/search" method="get" role="search">
-        <input name="q" type="search" placeholder="Search stories" aria-label="Search stories" />
+      <form class="search" action={url(lang, 'search')} method="get" role="search">
+        <input name="q" type="search" placeholder={t.searchPh} aria-label={t.searchPh} />
       </form>
+      <a class="lang" href={altHref} hreflang={other(lang)} lang={other(lang)}>{t.switchLabel}</a>
     </nav>
   </header>
 
@@ -63,18 +75,16 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   <footer class="foot band">
     <div class="fgrid">
       <div>
-        <div class="logo" style="color:#fff">{SITE.name}</div>
-        <p style="margin:10px 0 0;max-width:36ch;font-size:15px">{SITE.tagline}</p>
+        <div class="logo" style="color:#fff">{name}</div>
+        <p style="margin:10px 0 0;max-width:36ch;font-size:15px">{t.tagline}</p>
       </div>
-      <div><h4>Sections</h4><ul><li><a href="/news">News</a></li><li><a href="/movies">Movies</a></li><li><a href="/reviews">Reviews</a></li><li><a href="/movies#coming">Coming soon</a></li></ul></div>
-      <div><h4>Topics</h4><ul>{Object.entries(CATEGORIES).map(([k, v]) => <li><a href={`/news/category/${k}`}>{v}</a></li>)}</ul></div>
-      <div><h4>Follow</h4><ul><li><a href="/rss.xml">RSS feed</a></li><li><a href="/#signup">Newsletter</a></li><li><a href="/search">Search</a></li></ul></div>
+      <div><h4>{t.sections}</h4><ul>{nav.map(([href, label]) => <li><a href={href}>{label}</a></li>)}</ul></div>
+      <div><h4>{t.topics}</h4><ul>{Object.entries(CATEGORIES).map(([k, v]) => <li><a href={url(lang, `news/category/${k}`)}>{v[lang]}</a></li>)}</ul></div>
+      <div><h4>{t.follow}</h4><ul><li><a href={url(lang, 'rss.xml')}>{t.rss}</a></li><li><a href={`${url(lang)}#signup`}>{t.newsletter}</a></li><li><a href={url(lang, 'search')}>{t.search}</a></li><li><a href={altHref} lang={other(lang)}>{t.switchLabel}</a></li></ul></div>
     </div>
     <div class="legal">
-      <span>© {new Date().getFullYear()} {SITE.name}.{SITE.sampleNotice && ' The articles and reviews on this site are sample content.'}</span>
-      {usingTmdb && (
-        <span>Film data and posters from <a href="https://www.themoviedb.org" style="text-decoration:underline">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB.</span>
-      )}
+      <span>© {new Date().getFullYear()} {name}.{SITE.sampleNotice && ` ${t.sample}`}</span>
+      {usingTmdb && <span>{t.tmdb} <a href="https://www.themoviedb.org" style="text-decoration:underline">themoviedb.org</a></span>}
     </div>
   </footer>
 </body>

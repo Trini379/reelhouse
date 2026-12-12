@@ -1,0 +1,35 @@
+---
+import Base from '../../layouts/Base.astro';
+import Poster from '../../components/Poster.astro';
+import Releases from '../../components/Releases.astro';
+import { LANGS, T, other, url, type Lang } from '../../i18n';
+import { getMovies } from '../../lib/tmdb';
+
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const t = T[lang];
+const { showing, releases, live } = await getMovies(lang);
+---
+<Base lang={lang} title={t.moviesTitle} description={t.moviesIntro} alt={url(other(lang), 'movies')}>
+  <section class="band page-head">
+    <div class="wrap">
+      <h1>{t.moviesTitle}</h1>
+      <p>{t.moviesIntro}</p>
+    </div>
+  </section>
+  <section class="band showing">
+    <div class="wrap">
+      <div class="head"><h2>{t.nowShowing}</h2>{live && <span class="small">{t.tmdbScores}</span>}</div>
+      <div class="pgrid">{showing.map((f) => <Poster film={f} />)}</div>
+    </div>
+  </section>
+  <section class="band" id="coming">
+    <div class="wrap">
+      <div class="head"><h2>{t.coming}</h2><span class="small">{t.comingSub}</span></div>
+      <Releases releases={releases} lang={lang} />
+    </div>
+  </section>
+</Base>

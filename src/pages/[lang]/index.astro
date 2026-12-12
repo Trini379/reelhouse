@@ -1,0 +1,119 @@
+---
+import Base from '../../layouts/Base.astro';
+import NewsArt from '../../components/NewsArt.astro';
+import NewsCard from '../../components/NewsCard.astro';
+import Poster from '../../components/Poster.astro';
+import ReviewCard from '../../components/ReviewCard.astro';
+import Releases from '../../components/Releases.astro';
+import Signup from '../../components/Signup.astro';
+import { CATEGORIES } from '../../config';
+import { LANGS, T, formatDate, url, type Lang } from '../../i18n';
+import { getNews, getReviews, minutes, slugOf } from '../../lib/content';
+import { getMovies } from '../../lib/tmdb';
+
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const t = T[lang];
+const news = await getNews(lang);
+const featured = news.find((n) => n.data.featured) ?? news[0];
+const rest = news.filter((n) => n !== featured);
+const href = (n: (typeof news)[number]) => url(lang, `news/${slugOf(n.id)}`);
+const reviews = (await getReviews(lang)).slice(0, 4);
+const { showing, releases } = await getMovies(lang);
+---
+<Base lang={lang}>
+  {featured && (
+    <section class="hero band">
+      <div class="hgrid">
+        <div>
+          <span class="tag">{t.cover}</span>
+          <h1><a href={href(featured)}>{featured.data.title}</a></h1>
+          <p>{featured.data.description}</p>
+          <div class="meta">{featured.data.author && `${t.by} ${featured.data.author} · `}{formatDate(featured.data.date, lang)} · {t.minRead(minutes(featured.body))}</div>
+          <div class="cta" style="margin-top:22px">
+            <a class="btn" href={href(featured)}>{t.readStory}</a>
+            <a class="btn ghost" href={url(lang, 'movies')}>{t.whatsShowing}</a>
+          </div>
+        </div>
+        <a href={href(featured)} aria-label={featured.data.title}><NewsArt entry={featured} class="art" wide eager /></a>
+      </div>
+    </section>
+  )}
+
+  <div class="ticker" aria-label={t.latest}>
+    <div>
+      {[0, 1].map((copy) =>
+        rest.slice(0, 5).map((n) => (
+          <a href={href(n)} tabindex={copy ? -1 : undefined} aria-hidden={copy ? 'true' : undefined}><b>{CATEGORIES[n.data.category][lang]}</b>{n.data.title}</a>
+        )),
+      )}
+    </div>
+  </div>
+
+  <section class="band">
+    <div class="wrap">
+      <div class="head">
+        <h2>{t.latest}</h2>
+        <nav class="tabs" aria-label={t.topics}>
+          <a href={url(lang, 'news')}>{t.all}</a>
+          {Object.entries(CATEGORIES).map(([k, v]) => <a href={url(lang, `news/category/${k}`)}>{v[lang]}</a>)}
+        </nav>
+      </div>
+      <div class="ngrid">
+        <div class="cards">{rest.slice(0, 6).map((n) => <NewsCard entry={n} lang={lang} />)}</div>
+        <aside>
+          <h3>{t.trending}</h3>
+          <ol class="trend">
+            {rest.slice(0, 5).map((n) => (
+              <li><div><a href={href(n)}>{n.data.title}</a><div class="small">{CATEGORIES[n.data.category][lang]} · {formatDate(n.data.date, lang)}</div></div></li>
+            ))}
+          </ol>
+          <p style="margin-top:20px"><a class="btn dark" href={url(lang, 'news')}>{t.allNews}</a></p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="band showing">
+    <div class="wrap">
+      <div class="head">
+        <div><h2>{t.nowShowing}</h2><div class="small">{t.nowShowingSub}</div></div>
+        <div class="arrows"><button type="button" data-step="-1" aria-label={t.prev}>‹</button><button type="button" data-step="1" aria-label={t.next}>›</button></div>
+      </div>
+      <div class="rail" tabindex="0" aria-label={t.nowShowing}>{showing.map((f) => <Poster film={f} />)}</div>
+    </div>
+  </section>
+
+  {reviews.length > 0 && (
+    <section class="band">
+      <div class="wrap">
+        <div class="head"><h2>{t.reviews}</h2><a class="small" href={url(lang, 'reviews')}>{t.allReviews}</a></div>
+        <div class="rgrid">{reviews.map((r) => <ReviewCard entry={r} lang={lang} />)}</div>
+      </div>
+    </section>
+  )}
+
+  <section class="band" style="padding-top:0">
+    <div class="wrap">
+      <div class="head"><h2>{t.coming}</h2><span class="small">{t.comingSub}</span></div>
+      <Releases releases={releases.slice(0, 6)} lang={lang} />
+    </div>
+  </section>
+
+  <Signup lang={lang} />
+</Base>
+
+<script>
+  const rail = document.querySelector<HTMLElement>('.rail');
+  if (rail) {
+    const step = (d: number) => rail.scrollBy({ left: d * rail.clientWidth * 0.8, behavior: 'smooth' });
+    document.querySelectorAll<HTMLButtonElement>('[data-step]').forEach((b) => b.addEventListener('click', () => step(Number(b.dataset.step))));
+    rail.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') step(1);
+      if (e.key === 'ArrowLeft') step(-1);
+    });
+  }
+</script>

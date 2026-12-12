@@ -1,0 +1,61 @@
+---
+import { render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import ReviewCard from '../../../components/ReviewCard.astro';
+import { poster } from '../../../lib/art';
+import { LANGS, T, formatDate, other, url } from '../../../i18n';
+import { getReviews, hasTranslation, slugOf } from '../../../lib/content';
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const lang of LANGS) {
+    const all = await getReviews(lang);
+    for (const entry of all) {
+      const slug = slugOf(entry.id);
+      const alt = (await hasTranslation('reviews', entry.id, other(lang))) ? url(other(lang), `reviews/${slug}`) : url(other(lang), 'reviews');
+      paths.push({ params: { lang, slug }, props: { entry, all, alt } });
+    }
+  }
+  return paths;
+}
+
+const { lang } = Astro.params;
+const { entry, all, alt } = Astro.props;
+const t = T[lang];
+const d = entry.data;
+const { Content } = await render(entry);
+const more = all.filter((r) => r.id !== entry.id).slice(0, 2);
+---
+<Base lang={lang} title={t.reviewOf(d.film)} description={d.verdict} alt={alt}>
+  <section class="band page-head">
+    <div class="wrap" style="display:grid;grid-template-columns:minmax(0,160px) minmax(0,1fr);gap:clamp(18px,4vw,40px);align-items:center">
+      <div class="pimg" set:html={poster(d.film, d.colors, d.motif)} />
+      <div>
+        <span class="tag">{d.genre}{d.rating && ` · ${d.rating}`}</span>
+        <h1>{d.film}</h1>
+        <p>{d.verdict}</p>
+        <div class="score" style="max-width:320px;margin-top:16px;font-size:28px;font-family:Anton,Impact,sans-serif">
+          <span>{d.score.toFixed(1)}</span>
+          <div class="bar" style="background:rgba(255,255,255,.25)"><i style={`width:${d.score * 10}%;background:var(--acc)`}></i></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <article class="band">
+    <div class="article">
+      <div class="byline">
+        {d.author && <span>{t.by} <strong>{d.author}</strong></span>}
+        <time datetime={d.date.toISOString()}>{formatDate(d.date, lang)}</time>
+      </div>
+      <div class="prose"><Content /></div>
+    </div>
+  </article>
+  {more.length > 0 && (
+    <section class="band" style="background:var(--card)">
+      <div class="wrap">
+        <div class="head"><h2>{t.moreReviews}</h2></div>
+        <div class="rgrid">{more.map((r) => <ReviewCard entry={r} lang={lang} />)}</div>
+      </div>
+    </section>
+  )}
+</Base>

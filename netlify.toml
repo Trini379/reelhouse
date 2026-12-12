@@ -6,6 +6,13 @@
 [build.environment]
   NODE_VERSION = "24"
 
+# The bare address opens the Telugu home page
+[[redirects]]
+  from = "/"
+  to = "/te/"
+  status = 302
+  force = true
+
 # Serve the custom "page not found" page
 [[redirects]]
   from = "/*"

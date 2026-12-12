@@ -1,13 +1,17 @@
 ---
 import Base from '../layouts/Base.astro';
 ---
-<Base title="Page not found">
+<Base lang="te" title="పేజీ దొరకలేదు · Page not found">
   <section class="band page-head" style="min-height:60vh;display:grid;align-content:center">
     <div class="wrap">
       <span class="tag">404</span>
-      <h1>This reel went missing</h1>
-      <p>The page you're after has moved or never existed.</p>
-      <div class="cta" style="margin-top:22px"><a class="btn" href="/">Back to the front page</a><a class="btn ghost" href="/search">Search the site</a></div>
+      <h1>ఈ రీల్ కనిపించడం లేదు</h1>
+      <p>మీరు వెతుకుతున్న పేజీ మారింది లేదా లేదు.</p>
+      <p lang="en" style="margin-top:8px;opacity:.85">This reel went missing. The page you're after has moved or never existed.</p>
+      <div class="cta" style="margin-top:22px">
+        <a class="btn" href="/te">తెలుగు హోమ్</a>
+        <a class="btn ghost" href="/en" lang="en">English home</a>
+      </div>
     </div>
   </section>
 </Base>

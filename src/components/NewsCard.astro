@@ -1,16 +1,17 @@
 ---
 import NewsArt from './NewsArt.astro';
 import { CATEGORIES } from '../config';
-import { formatDate, type News } from '../lib/content';
+import { formatDate, url, type Lang } from '../i18n';
+import { slugOf, type News } from '../lib/content';
 
-interface Props { entry: News }
-const { entry } = Astro.props;
+interface Props { entry: News; lang: Lang }
+const { entry, lang } = Astro.props;
 const d = entry.data;
 ---
-<a class="card" href={`/news/${entry.id}`}>
+<a class="card" href={url(lang, `news/${slugOf(entry.id)}`)}>
   <NewsArt entry={entry} />
-  <span class="cat">{CATEGORIES[d.category]}</span>
+  <span class="cat">{CATEGORIES[d.category][lang]}</span>
   <h3>{d.title}</h3>
   <p>{d.description}</p>
-  <span class="small"><time datetime={d.date.toISOString()}>{formatDate(d.date)}</time>{d.draft && ' · Draft'}</span>
+  <span class="small"><time datetime={d.date.toISOString()}>{formatDate(d.date, lang)}</time>{d.draft && ' · Draft'}</span>
 </a>

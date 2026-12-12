@@ -1,15 +1,16 @@
 ---
 import { poster } from '../lib/art';
-import type { Review } from '../lib/content';
+import { url, type Lang } from '../i18n';
+import { slugOf, type Review } from '../lib/content';
 
-interface Props { entry: Review }
-const { entry } = Astro.props;
+interface Props { entry: Review; lang: Lang }
+const { entry, lang } = Astro.props;
 const d = entry.data;
 ---
-<a class="review" href={`/reviews/${entry.id}`}>
+<a class="review" href={url(lang, `reviews/${slugOf(entry.id)}`)}>
   <div class="pimg" set:html={poster(d.film, d.colors, d.motif)} />
   <div>
-    <span class="cat">{d.genre}</span>
+    <span class="cat">{d.genre}{d.rating && ` · ${d.rating}`}</span>
     <h3>{d.film}</h3>
     <p>{d.verdict}</p>
     <div class="score"><span>{d.score.toFixed(1)}</span><div class="bar"><i style={`width:${d.score * 10}%`}></i></div></div>

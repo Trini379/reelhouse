@@ -1,0 +1,70 @@
+---
+import Base from '../../layouts/Base.astro';
+import { LANGS, T, other, url, type Lang } from '../../i18n';
+
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const t = T[lang];
+// Text the script needs, passed through data attributes.
+const msgs = { hint: t.searchHint, error: t.searchError, results: t.results(0, '§').replace(/0/, '#'), none: t.noResults('§') };
+---
+<Base lang={lang} title={t.searchTitle} alt={url(other(lang), 'search')}>
+  <section class="band page-head">
+    <div class="wrap">
+      <h1>{t.searchTitle}</h1>
+      <form id="sform" role="search" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;max-width:640px">
+        <input id="sq" name="q" type="search" placeholder={t.searchBig} aria-label={t.searchBig}
+          style="flex:1 1 240px;height:50px;border-radius:999px;border:0;padding:0 20px;font-size:16px" />
+        <button class="btn" type="submit" style="height:50px">{t.searchBtn}</button>
+      </form>
+    </div>
+  </section>
+  <section class="band">
+    <div class="wrap">
+      <p id="status" class="small" role="status" data-src={url(lang, 'search.json')} data-msgs={JSON.stringify(msgs)}>{t.loading}</p>
+      <div id="results" style="max-width:760px"></div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  type Item = { url: string; title: string; text: string; label: string };
+  const input = document.getElementById('sq') as HTMLInputElement;
+  const out = document.getElementById('results')!;
+  const status = document.getElementById('status')!;
+  const m = JSON.parse(status.dataset.msgs!) as { hint: string; error: string; results: string; none: string };
+  let items: Item[] = [];
+
+  const show = (q: string) => {
+    const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+    out.replaceChildren();
+    if (!words.length) { status.textContent = m.hint; return; }
+    const hits = items.filter((i) => words.every((w) => `${i.title} ${i.text} ${i.label}`.toLowerCase().includes(w)));
+    status.textContent = hits.length ? m.results.replace('#', String(hits.length)).replace('§', q) : m.none.replace('§', q);
+    for (const h of hits) {
+      const row = document.createElement('div');
+      row.style.cssText = 'padding:16px 0;border-bottom:1px solid var(--line)';
+      const tag = document.createElement('span');
+      tag.className = 'cat'; tag.textContent = h.label;
+      const a = document.createElement('a');
+      a.href = h.url; a.textContent = h.title; a.style.cssText = 'display:block;font-weight:700;font-size:19px;text-decoration:none';
+      const p = document.createElement('p');
+      p.textContent = h.text; p.style.cssText = 'margin:4px 0;color:var(--mute)';
+      row.append(tag, a, p);
+      out.append(row);
+    }
+  };
+
+  input.value = new URLSearchParams(location.search).get('q') ?? '';
+  fetch(status.dataset.src!).then((r) => r.json()).then((data: Item[]) => { items = data; show(input.value.trim()); })
+    .catch(() => { status.textContent = m.error; });
+  input.addEventListener('input', () => show(input.value.trim()));
+  document.getElementById('sform')!.addEventListener('submit', (e) => {
+    e.preventDefault();
+    history.replaceState(null, '', `?q=${encodeURIComponent(input.value.trim())}`);
+    show(input.value.trim());
+  });
+</script>

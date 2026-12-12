@@ -1,0 +1,83 @@
+---
+import { render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import NewsArt from '../../../components/NewsArt.astro';
+import NewsCard from '../../../components/NewsCard.astro';
+import Signup from '../../../components/Signup.astro';
+import { CATEGORIES } from '../../../config';
+import { LANGS, T, formatDate, other, url } from '../../../i18n';
+import { getNews, hasTranslation, minutes, slugOf } from '../../../lib/content';
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const lang of LANGS) {
+    const all = await getNews(lang);
+    for (const entry of all) {
+      const slug = slugOf(entry.id);
+      // The language button opens this article's translation if there is one, otherwise the other language's news page.
+      const alt = (await hasTranslation('news', entry.id, other(lang))) ? url(other(lang), `news/${slug}`) : url(other(lang), 'news');
+      paths.push({ params: { lang, slug }, props: { entry, all, alt } });
+    }
+  }
+  return paths;
+}
+
+const { lang } = Astro.params;
+const { entry, all, alt } = Astro.props;
+const t = T[lang];
+const d = entry.data;
+const { Content } = await render(entry);
+const pageUrl = new URL(url(lang, `news/${slugOf(entry.id)}`), Astro.site).href;
+const related = [
+  ...all.filter((n) => n.id !== entry.id && n.data.category === d.category),
+  ...all.filter((n) => n.id !== entry.id && n.data.category !== d.category),
+].slice(0, 3);
+---
+<Base lang={lang} title={d.title} description={d.description} image={d.image?.src} alt={alt}>
+  <section class="band page-head article-head">
+    <div class="article">
+      <a class="tag" href={url(lang, `news/category/${d.category}`)}>{CATEGORIES[d.category][lang]}</a>
+      <h1>{d.title}</h1>
+      <p>{d.description}</p>
+    </div>
+  </section>
+  <article class="band" style="padding-top:0">
+    <div class="article">
+      <NewsArt entry={entry} class="art" wide eager />
+      <div class="byline">
+        {d.author && <span>{t.by} <strong>{d.author}</strong></span>}
+        <time datetime={d.date.toISOString()}>{formatDate(d.date, lang)}</time>
+        <span>{t.minRead(minutes(entry.body))}</span>
+        {d.draft && <strong>{t.draft}</strong>}
+      </div>
+      <div class="prose"><Content /></div>
+      <div class="share">
+        <a href={`https://wa.me/?text=${encodeURIComponent(`${d.title} ${pageUrl}`)}`} target="_blank" rel="noopener">{t.shareWa}</a>
+        <a href={`https://x.com/intent/post?url=${encodeURIComponent(pageUrl)}&text=${encodeURIComponent(d.title)}`} target="_blank" rel="noopener">{t.shareX}</a>
+        <button type="button" data-copy data-done={t.copied} data-fail={t.copyFailed}>{t.copyLink}</button>
+      </div>
+    </div>
+  </article>
+
+  {related.length > 0 && (
+    <section class="band" style="background:var(--card)">
+      <div class="wrap">
+        <div class="head"><h2>{t.readNext}</h2></div>
+        <div class="cards">{related.map((n) => <NewsCard entry={n} lang={lang} />)}</div>
+      </div>
+    </section>
+  )}
+  <Signup lang={lang} />
+</Base>
+
+<script>
+  document.querySelector<HTMLButtonElement>('[data-copy]')?.addEventListener('click', async (e) => {
+    const b = e.currentTarget as HTMLButtonElement;
+    try {
+      await navigator.clipboard.writeText(location.href);
+      b.textContent = b.dataset.done ?? '';
+    } catch {
+      b.textContent = b.dataset.fail ?? '';
+    }
+  });
+</script>

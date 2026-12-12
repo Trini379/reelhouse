@@ -1,0 +1,72 @@
+---
+// Front-page scene: a single-screen theatre on release night, with a giant poster board,
+// marigold garlands, string lights and a crowd of fans. Original artwork.
+interface Props { label?: string }
+const { label = 'Single-screen cinema hall at night on release day, with a giant poster, garlands and a crowd of fans' } = Astro.props;
+const bulbs = Array.from({ length: 22 }, (_, i) => i);
+const crowd = Array.from({ length: 16 }, (_, i) => i);
+const marigolds = Array.from({ length: 13 }, (_, i) => i);
+---
+<svg viewBox="0 0 800 550" preserveAspectRatio="xMidYMid slice" role="img" aria-label={label}>
+  <defs>
+    <linearGradient id="th-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140a2e"/><stop offset=".6" stop-color="#4a1640"/><stop offset="1" stop-color="#a83a3a"/></linearGradient>
+    <linearGradient id="th-wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4e3c8"/><stop offset="1" stop-color="#d9bf98"/></linearGradient>
+    <linearGradient id="th-poster" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a1a"/><stop offset="1" stop-color="#b3122e"/></linearGradient>
+    <radialGradient id="th-glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd76a" stop-opacity=".7"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="800" height="550" fill="url(#th-sky)"/>
+  <g fill="#fff" opacity=".75"><circle cx="70" cy="50" r="2"/><circle cx="180" cy="95" r="1.5"/><circle cx="640" cy="40" r="2"/><circle cx="730" cy="110" r="1.5"/><circle cx="560" cy="70" r="1.5"/></g>
+  <circle cx="110" cy="105" r="30" fill="#ffe9b0"/>
+  <!-- neighbouring buildings -->
+  <rect x="0" y="250" width="120" height="300" fill="#2a1030"/><rect x="690" y="230" width="110" height="320" fill="#2a1030"/>
+  <g fill="#ffcf6b" opacity=".8"><rect x="20" y="280" width="16" height="20"/><rect x="60" y="320" width="16" height="20"/><rect x="720" y="270" width="16" height="20"/><rect x="760" y="330" width="16" height="20"/></g>
+  <!-- theatre building -->
+  <rect x="140" y="150" width="530" height="400" fill="url(#th-wall)"/>
+  <path d="M140 150 h530 l-30-28 h-470z" fill="#c98f4f"/>
+  <rect x="140" y="150" width="530" height="14" fill="#8a4b22" opacity=".35"/>
+  <!-- giant poster board -->
+  <ellipse cx="405" cy="260" rx="240" ry="120" fill="url(#th-glow)"/>
+  <rect x="220" y="175" width="370" height="200" rx="6" fill="#3a0a12"/>
+  <rect x="230" y="185" width="350" height="180" fill="url(#th-poster)"/>
+  <circle cx="500" cy="235" r="34" fill="#f2b705" opacity=".9"/>
+  <path d="M230 365 l70-90 40 45 50-70 90 115z" fill="#5c0a12" opacity=".75"/>
+  <!-- hero silhouette on the poster -->
+  <path d="M345 365 v-70 q0-22 18-30 l14-6 q-14-8-14-26 a22 22 0 1 1 44 0 q0 18-14 26 l14 6 q18 8 18 30 v70z" fill="#1a0508"/>
+  <rect x="240" y="196" width="120" height="30" rx="4" fill="#1a0508" opacity=".6"/>
+  <text x="300" y="218" text-anchor="middle" font-family="Ramabhadra,'Noto Sans Telugu',sans-serif" font-size="18" fill="#f2b705">విడుదల</text>
+  <!-- marigold garland along the poster -->
+  <path d="M220 178 Q405 240 590 178" fill="none" stroke="#2f7a2f" stroke-width="3"/>
+  {marigolds.map((i) => {
+    const t = i / (marigolds.length - 1);
+    const x = 220 + t * 370;
+    const y = 178 + 4 * 62 * t * (1 - t);
+    return <circle cx={x} cy={y} r="8" fill={i % 2 ? '#ff8c1a' : '#f2b705'} />;
+  })}
+  <!-- marquee strip with bulbs -->
+  <rect x="160" y="385" width="490" height="38" fill="#b3122e"/>
+  {bulbs.map((i) => <circle cx={172 + i * 22.4} cy="404" r="5" fill={i % 3 ? '#ffe9a8' : '#ffffff'} />)}
+  <!-- doors -->
+  <rect x="330" y="440" width="150" height="110" fill="#3a1a10"/>
+  <rect x="340" y="450" width="60" height="100" fill="#ffcf6b" opacity=".85"/><rect x="410" y="450" width="60" height="100" fill="#ffcf6b" opacity=".85"/>
+  <!-- ticket counter -->
+  <rect x="190" y="450" width="90" height="70" fill="#7d0a1f"/><rect x="200" y="462" width="70" height="28" fill="#ffcf6b"/>
+  <!-- string lights across the street -->
+  <path d="M0 140 Q200 190 400 150 T800 140" fill="none" stroke="#2a1030" stroke-width="2"/>
+  {Array.from({ length: 18 }, (_, i) => {
+    const x = i * 47 + 10;
+    const y = x < 400 ? 140 + 50 * Math.sin((x / 400) * Math.PI) * 0.8 : 150 - 10 * Math.sin(((x - 400) / 400) * Math.PI);
+    return <circle cx={x} cy={y + 4} r="4" fill={['#ff5a5a', '#f2b705', '#7ef0ff', '#ff8c1a'][i % 4]} />;
+  })}
+  <!-- crowd of fans -->
+  {crowd.map((i) => {
+    const x = 20 + i * 50 + (i % 2) * 8;
+    const hgt = 70 + ((i * 37) % 4) * 10;
+    return (
+      <g fill="#14060a">
+        <circle cx={x} cy={550 - hgt - 14} r="14" />
+        <path d={`M${x - 20} 550 v-${hgt - 18} q0-14 20-14 q20 0 20 14 v${hgt - 18}z`} />
+        {i % 4 === 1 && <path d={`M${x + 14} ${550 - hgt + 4} l18 -42`} stroke="#14060a" stroke-width="7" stroke-linecap="round" />}
+      </g>
+    );
+  })}
+</svg>

@@ -16,7 +16,7 @@ export function art(colors: readonly string[], motif: Motif, w = 320, h = 200): 
     mic: `<rect x="${w * 0.44}" y="${h * 0.18}" width="${w * 0.12}" height="${h * 0.4}" rx="${w * 0.06}" fill="${c}"/><rect x="${w * 0.49}" y="${h * 0.58}" width="${w * 0.02}" height="${h * 0.3}" fill="${c}"/><ellipse cx="${w / 2}" cy="${h * 0.9}" rx="${w * 0.14}" ry="${h * 0.04}" fill="${b}"/>`,
     film: `<rect x="0" y="${h * 0.32}" width="${w}" height="${h * 0.36}" fill="${b}"/>${Array.from({ length: 12 }, (_, i) => `<rect x="${(i * w) / 12 + 6}" y="${h * 0.35}" width="${w / 12 - 12}" height="${h * 0.06}" fill="${c}"/><rect x="${(i * w) / 12 + 6}" y="${h * 0.59}" width="${w / 12 - 12}" height="${h * 0.06}" fill="${c}"/>`).join('')}`,
     peak: `<path d="M0 ${h} L${w * 0.35} ${h * 0.3} L${w * 0.55} ${h * 0.6} L${w * 0.75} ${h * 0.4} L${w} ${h} z" fill="${b}"/><circle cx="${w * 0.8}" cy="${h * 0.2}" r="${h * 0.08}" fill="${c}"/>`,
-    drivein: `<rect x="${w * 0.2}" y="${h * 0.2}" width="${w * 0.6}" height="${h * 0.42}" fill="${b}"/><circle cx="${w * 0.6}" cy="${h * 0.34}" r="${h * 0.06}" fill="${c}"/><path d="M0 ${h * 0.8} Q${w / 2} ${h * 0.68} ${w} ${h * 0.8} V${h} H0z" fill="#120609"/>`,
+    theatre: `<rect x="${w * 0.15}" y="${h * 0.3}" width="${w * 0.7}" height="${h * 0.7}" fill="${b}"/><rect x="${w * 0.3}" y="${h * 0.12}" width="${w * 0.4}" height="${h * 0.22}" fill="${c}"/><rect x="${w * 0.42}" y="${h * 0.62}" width="${w * 0.16}" height="${h * 0.38}" fill="#120609"/>`,
     eye: `<ellipse cx="${w / 2}" cy="${h / 2}" rx="${w * 0.32}" ry="${h * 0.2}" fill="${b}"/><circle cx="${w / 2}" cy="${h / 2}" r="${h * 0.14}" fill="${c}"/><circle cx="${w / 2}" cy="${h / 2}" r="${h * 0.06}" fill="${a}"/>`,
   };
   const id = `g${++n}`;
@@ -26,10 +26,12 @@ export function art(colors: readonly string[], motif: Motif, w = 320, h = 200): 
 /** A drawn film poster with the title at the top. */
 export function poster(title: string, colors: readonly string[], motif: Motif): string {
   const w = 200, h = 300;
-  const size = title.length > 14 ? 16 : title.length > 10 ? 20 : 24;
+  const telugu = /[ఀ-౿]/.test(title);
+  const size = telugu ? (title.length > 12 ? 17 : 22) : title.length > 14 ? 16 : title.length > 10 ? 20 : 24;
+  const font = telugu ? "Ramabhadra,'Noto Sans Telugu',sans-serif" : 'Anton,Impact,sans-serif';
   return art(colors, motif, w, h).replace(
     '</svg>',
-    `<text x="${w / 2}" y="${h * 0.12}" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="${size}" fill="#fff">${esc(title.toUpperCase())}</text></svg>`,
+    `<text x="${w / 2}" y="${h * 0.13}" text-anchor="middle" font-family="${font}" font-size="${size}" fill="#fff">${esc(telugu ? title : title.toUpperCase())}</text></svg>`,
   );
 }
 

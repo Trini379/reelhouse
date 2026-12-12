@@ -1,23 +1,24 @@
 // Site-wide settings. Change these to make the site your own.
+import type { Lang } from './i18n';
+
 export const SITE = {
-  name: 'Reelhouse',
-  tagline: 'Movies, TV, music and the people behind them.',
-  description: 'Entertainment news, film reviews, what is showing and what is coming soon.',
+  name: { te: 'తెర కబుర్లు', en: 'Tera Kaburlu' } as Record<Lang, string>,
   // Shows a "sample content" line in the footer. Set to false once you have replaced the sample articles.
   sampleNotice: true,
 };
 
-// News categories. The first part is the URL name, the second is what readers see.
+// News categories: the URL name, then what readers see in each language.
 export const CATEGORIES = {
-  movies: 'Movies',
-  tv: 'TV',
-  music: 'Music',
-  celebrity: 'Celebrity',
+  movies: { te: 'సినిమా', en: 'Movies' },
+  boxoffice: { te: 'బాక్సాఫీస్', en: 'Box office' },
+  ott: { te: 'ఓటీటీ', en: 'OTT' },
+  music: { te: 'సంగీతం', en: 'Music' },
+  stars: { te: 'తారలు', en: 'Stars' },
 } as const;
 
 export type Category = keyof typeof CATEGORIES;
 
 // Picture styles for articles without a photo. Each article picks one in its front matter.
-// 'drivein' is the large drive-in cinema scene from the home page.
-export const MOTIFS = ['moon', 'city', 'wave', 'star', 'mic', 'film', 'peak', 'eye', 'drivein'] as const;
+// 'theatre' is the big single-screen cinema scene from the front page.
+export const MOTIFS = ['moon', 'city', 'wave', 'star', 'mic', 'film', 'peak', 'eye', 'theatre'] as const;
 export type Motif = (typeof MOTIFS)[number];
