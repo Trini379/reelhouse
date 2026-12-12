@@ -1,8 +1,9 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 
-// Set SITE_URL to your real address once you have one (e.g. https://reelhouse.netlify.app).
-// It is used for links in the RSS feed and for social previews.
+// The site's public address, used for links in the RSS feed, WhatsApp shares and social previews.
+// If you rename the site on Netlify or add your own domain, change it here
+// (or set SITE_URL in Netlify's environment variables, which takes priority).
 export default defineConfig({
-  site: process.env.SITE_URL || 'https://example.com',
+  site: process.env.SITE_URL || 'https://reelhouse-vjz1.netlify.app',
 });
