@@ -37,12 +37,13 @@ const cache = new Map<Lang, Promise<{ showing: Film[]; releases: Release[]; live
 async function load(l: Lang) {
   const fallback = { showing: sampleShowing(l), releases: sampleReleases(l), live: false };
   if (!TOKEN) return fallback;
+  console.log(`[tmdb] Loading Telugu films (${l}) from TMDB…`);
   const language = l === 'te' ? 'te-IN' : 'en-IN';
   const base = `/discover/movie?with_original_language=${ORIGINAL_LANGUAGE}&region=${REGION}&language=${language}&include_adult=false`;
   try {
     const [genres, now, upcoming] = await Promise.all([
       get<{ genres: { id: number; name: string }[] }>(`/genre/movie/list?language=${language}`),
-      get<{ results: TmdbMovie[] }>(`${base}&sort_by=popularity.desc&release_date.gte=${day(-45)}&release_date.lte=${day(0)}&with_release_type=2|3`),
+      get<{ results: TmdbMovie[] }>(`${base}&sort_by=popularity.desc&release_date.gte=${day(-45)}&release_date.lte=${day(0)}&with_release_type=2%7C3`),
       get<{ results: TmdbMovie[] }>(`${base}&sort_by=primary_release_date.asc&primary_release_date.gte=${day(1)}&primary_release_date.lte=${day(120)}`),
     ]);
     const genre = new Map(genres.genres.map((g) => [g.id, g.name]));
@@ -63,6 +64,7 @@ async function load(l: Lang) {
       where: 'theatres',
       link: `https://www.themoviedb.org/movie/${m.id}`,
     }));
+    console.log(`[tmdb] ${l}: ${showing.length} in theatres, ${releases.length} upcoming`);
     if (!showing.length && !releases.length) return fallback;
     return { showing: showing.length ? showing : fallback.showing, releases, live: true };
   } catch (err) {
