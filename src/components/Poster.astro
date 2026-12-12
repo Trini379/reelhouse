@@ -1,0 +1,20 @@
+---
+import { poster } from '../lib/art';
+import type { Film } from '../data/films';
+
+interface Props { film: Film }
+const { film } = Astro.props;
+const Tag = film.link ? 'a' : 'div';
+---
+<Tag class="poster" href={film.link} target={film.link ? '_blank' : undefined} rel={film.link ? 'noopener' : undefined}>
+  <div class="pimg">
+    {film.posterUrl
+      ? <img src={film.posterUrl} alt={`Poster for ${film.title}`} loading="lazy" width="342" height="513" />
+      : <Fragment set:html={poster(film.title, film.colors, film.motif)} />}
+  </div>
+  <h3>{film.title}</h3>
+  <div class="row">
+    <span>{film.genre}{film.rating && ` · ${film.rating}`}</span>
+    {film.score > 0 && <span>★ {film.score.toFixed(1)}</span>}
+  </div>
+</Tag>

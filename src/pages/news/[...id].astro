@@ -1,0 +1,70 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import NewsArt from '../../components/NewsArt.astro';
+import NewsCard from '../../components/NewsCard.astro';
+import Signup from '../../components/Signup.astro';
+import { CATEGORIES } from '../../config';
+import { getNews, formatDate, readingTime } from '../../lib/content';
+
+export async function getStaticPaths() {
+  const all = await getNews();
+  return all.map((entry) => ({ params: { id: entry.id }, props: { entry, all } }));
+}
+
+const { entry, all } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+const related = [
+  ...all.filter((n) => n.id !== entry.id && n.data.category === d.category),
+  ...all.filter((n) => n.id !== entry.id && n.data.category !== d.category),
+].slice(0, 3);
+---
+<Base title={d.title} description={d.description} image={d.image?.src}>
+  <section class="band page-head article-head">
+    <div class="article">
+      <a class="tag" href={`/news/category/${d.category}`}>{CATEGORIES[d.category]}</a>
+      <h1>{d.title}</h1>
+      <p>{d.description}</p>
+    </div>
+  </section>
+  <article class="band" style="padding-top:0">
+    <div class="article">
+      <NewsArt entry={entry} class="art" wide eager />
+      <div class="byline">
+        <span>By <strong>{d.author}</strong></span>
+        <time datetime={d.date.toISOString()}>{formatDate(d.date)}</time>
+        <span>{readingTime(entry.body)}</span>
+        {d.draft && <strong>Draft: only visible while you run the site on your computer</strong>}
+      </div>
+      <div class="prose"><Content /></div>
+      <div class="share">
+        <button type="button" data-copy>Copy link</button>
+        <a href={`https://x.com/intent/post?url=${encodeURIComponent(new URL(`/news/${entry.id}`, Astro.site).href)}&text=${encodeURIComponent(d.title)}`} target="_blank" rel="noopener">Share on X</a>
+        <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(new URL(`/news/${entry.id}`, Astro.site).href)}`} target="_blank" rel="noopener">Share on Facebook</a>
+      </div>
+    </div>
+  </article>
+
+  {related.length > 0 && (
+    <section class="band" style="background:var(--card)">
+      <div class="wrap">
+        <div class="head"><h2>Read next</h2></div>
+        <div class="cards">{related.map((n) => <NewsCard entry={n} />)}</div>
+      </div>
+    </section>
+  )}
+  <Signup />
+</Base>
+
+<script>
+  document.querySelector<HTMLButtonElement>('[data-copy]')?.addEventListener('click', async (e) => {
+    const b = e.currentTarget as HTMLButtonElement;
+    try {
+      await navigator.clipboard.writeText(location.href);
+      b.textContent = 'Link copied';
+    } catch {
+      b.textContent = 'Copy failed';
+    }
+  });
+</script>

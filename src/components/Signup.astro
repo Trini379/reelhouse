@@ -1,0 +1,33 @@
+---
+// Newsletter sign-up.
+// To collect real sign-ups, set PUBLIC_NEWSLETTER_ACTION to the form address your
+// newsletter service gives you (for example Buttondown or Mailchimp's "embedded form" URL).
+// Until then, the form only shows a message and nothing is saved.
+const action = import.meta.env.PUBLIC_NEWSLETTER_ACTION;
+---
+<section class="band signup" id="signup">
+  <div class="ngrid2">
+    <div>
+      <h2>The Friday reel</h2>
+      <p>One email a week: the best new releases, what's worth streaming and the stories everyone's talking about.</p>
+    </div>
+    <form method="post" action={action || undefined} data-live={action ? '1' : undefined} target={action ? '_blank' : undefined}>
+      <input name="email" type="email" required placeholder="you@example.com" aria-label="Email address" autocomplete="email" />
+      <button type="submit">Subscribe</button>
+      <p class="msg" role="status"></p>
+    </form>
+  </div>
+</section>
+<script>
+  for (const form of document.querySelectorAll<HTMLFormElement>('.signup form')) {
+    form.addEventListener('submit', (e) => {
+      const msg = form.querySelector('.msg')!;
+      if (form.dataset.live) {
+        msg.textContent = 'Thanks! Check your inbox to confirm.';
+        return; // let the form go to the newsletter service
+      }
+      e.preventDefault();
+      msg.textContent = 'Sign-ups are not switched on yet. See the README to connect a newsletter service.';
+    });
+  }
+</script>

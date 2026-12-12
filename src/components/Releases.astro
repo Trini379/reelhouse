@@ -1,0 +1,26 @@
+---
+import type { Release } from '../data/films';
+
+interface Props { releases: Release[] }
+const { releases } = Astro.props;
+// Dates are plain YYYY-MM-DD, so read them as UTC to avoid shifting a day.
+const parts = (iso: string) => {
+  const d = new Date(`${iso}T00:00:00Z`);
+  return { day: d.getUTCDate(), month: d.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' }) };
+};
+---
+<div class="cal">
+  {releases.map((r) => {
+    const { day, month } = parts(r.date);
+    return (
+      <div class="rel">
+        <div class="date">{day}<small>{month}</small></div>
+        <div>
+          {r.link ? <a href={r.link} target="_blank" rel="noopener"><b>{r.title}</b></a> : <b>{r.title}</b>}
+          <span class="small">{r.kind}</span><br />
+          <span class="where">{r.where}</span>
+        </div>
+      </div>
+    );
+  })}
+</div>

@@ -1,0 +1,25 @@
+---
+// The picture for an article: its photo if it has one, otherwise a drawn picture.
+import { Image } from 'astro:assets';
+import { art } from '../lib/art';
+import DriveIn from './DriveIn.astro';
+import type { News } from '../lib/content';
+
+interface Props {
+  entry: News;
+  class?: string;
+  wide?: boolean;
+  eager?: boolean;
+}
+const { entry, class: cls = 'thumb', wide = false, eager = false } = Astro.props;
+const d = entry.data;
+---
+<div class={cls}>
+  {d.image ? (
+    <Image src={d.image} alt={d.imageAlt ?? ''} widths={wide ? [640, 960, 1280] : [400, 640]} sizes={wide ? '(max-width: 800px) 100vw, 760px' : '(max-width: 600px) 100vw, 320px'} loading={eager ? 'eager' : 'lazy'} />
+  ) : d.motif === 'drivein' ? (
+    <DriveIn />
+  ) : (
+    <Fragment set:html={art(d.colors, d.motif, wide ? 800 : 320, wide ? 450 : 200)} />
+  )}
+</div>

@@ -1,0 +1,81 @@
+---
+import '../styles/global.css';
+import { SITE, CATEGORIES } from '../config';
+import { usingTmdb } from '../lib/tmdb';
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+}
+const { title, description = SITE.description, image } = Astro.props;
+const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name}: ${SITE.tagline}`;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const nav = [
+  ['/news', 'News'],
+  ['/movies', 'Movies'],
+  ['/reviews', 'Reviews'],
+  ['/movies#coming', 'Coming soon'],
+];
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>{fullTitle}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="alternate" type="application/rss+xml" title={`${SITE.name} news`} href="/rss.xml" />
+  <meta property="og:title" content={fullTitle} />
+  <meta property="og:description" content={description} />
+  <meta property="og:type" content="website" />
+  {image && <meta property="og:image" content={new URL(image, Astro.site)} />}
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <nav class="nav" aria-label="Main">
+      <a class="logo" href="/">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="9" width="26" height="18" rx="3" fill="#fff"/><path d="M3 9l5-6h5l-5 6zm9 0l5-6h5l-5 6zm9 0l5-6h3v2l-3 4z" fill="#ffd23f"/><path d="M13 14v8l7-4z" fill="#b3122e"/></svg>
+        {SITE.name}
+      </a>
+      <div class="links">
+        {nav.map(([href, label]) => (
+          <a href={href} aria-current={path === href || (href !== '/' && !href.includes('#') && path.startsWith(href)) ? 'page' : undefined}>{label}</a>
+        ))}
+      </div>
+      <form class="search" action="/search" method="get" role="search">
+        <input name="q" type="search" placeholder="Search stories" aria-label="Search stories" />
+      </form>
+    </nav>
+  </header>
+
+  <main id="main">
+    <slot />
+  </main>
+
+  <footer class="foot band">
+    <div class="fgrid">
+      <div>
+        <div class="logo" style="color:#fff">{SITE.name}</div>
+        <p style="margin:10px 0 0;max-width:36ch;font-size:15px">{SITE.tagline}</p>
+      </div>
+      <div><h4>Sections</h4><ul><li><a href="/news">News</a></li><li><a href="/movies">Movies</a></li><li><a href="/reviews">Reviews</a></li><li><a href="/movies#coming">Coming soon</a></li></ul></div>
+      <div><h4>Topics</h4><ul>{Object.entries(CATEGORIES).map(([k, v]) => <li><a href={`/news/category/${k}`}>{v}</a></li>)}</ul></div>
+      <div><h4>Follow</h4><ul><li><a href="/rss.xml">RSS feed</a></li><li><a href="/#signup">Newsletter</a></li><li><a href="/search">Search</a></li></ul></div>
+    </div>
+    <div class="legal">
+      <span>© {new Date().getFullYear()} {SITE.name}.{SITE.sampleNotice && ' The articles and reviews on this site are sample content.'}</span>
+      {usingTmdb && (
+        <span>Film data and posters from <a href="https://www.themoviedb.org" style="text-decoration:underline">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB.</span>
+      )}
+    </div>
+  </footer>
+</body>
+</html>

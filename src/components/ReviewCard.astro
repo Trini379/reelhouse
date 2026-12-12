@@ -1,0 +1,17 @@
+---
+import { poster } from '../lib/art';
+import type { Review } from '../lib/content';
+
+interface Props { entry: Review }
+const { entry } = Astro.props;
+const d = entry.data;
+---
+<a class="review" href={`/reviews/${entry.id}`}>
+  <div class="pimg" set:html={poster(d.film, d.colors, d.motif)} />
+  <div>
+    <span class="cat">{d.genre}</span>
+    <h3>{d.film}</h3>
+    <p>{d.verdict}</p>
+    <div class="score"><span>{d.score.toFixed(1)}</span><div class="bar"><i style={`width:${d.score * 10}%`}></i></div></div>
+  </div>
+</a>

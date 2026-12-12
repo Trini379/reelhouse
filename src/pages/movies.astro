@@ -1,0 +1,28 @@
+---
+import Base from '../layouts/Base.astro';
+import Poster from '../components/Poster.astro';
+import Releases from '../components/Releases.astro';
+import { getMovies } from '../lib/tmdb';
+
+const { showing, releases, live } = await getMovies();
+---
+<Base title="Movies" description="Films in cinemas now and release dates for what is coming soon.">
+  <section class="band page-head">
+    <div class="wrap">
+      <h1>Movies</h1>
+      <p>What's in cinemas now, and what's coming next.</p>
+    </div>
+  </section>
+  <section class="band showing">
+    <div class="wrap">
+      <div class="head"><h2>Now showing</h2>{live && <span class="small">Scores from TMDB users</span>}</div>
+      <div class="pgrid">{showing.map((f) => <Poster film={f} />)}</div>
+    </div>
+  </section>
+  <section class="band" id="coming">
+    <div class="wrap">
+      <div class="head"><h2>Coming soon</h2><span class="small">Release dates</span></div>
+      <Releases releases={releases} />
+    </div>
+  </section>
+</Base>

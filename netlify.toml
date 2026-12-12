@@ -1,0 +1,13 @@
+# Netlify build settings (read automatically when you connect the repository).
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+# Serve the custom "page not found" page
+[[redirects]]
+  from = "/*"
+  to = "/404.html"
+  status = 404

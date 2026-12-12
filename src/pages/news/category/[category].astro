@@ -1,0 +1,17 @@
+---
+import Base from '../../../layouts/Base.astro';
+import NewsList from '../../../components/NewsList.astro';
+import { CATEGORIES, type Category } from '../../../config';
+import { getNews } from '../../../lib/content';
+
+export function getStaticPaths() {
+  return Object.keys(CATEGORIES).map((category) => ({ params: { category } }));
+}
+
+const category = Astro.params.category as Category;
+const label = CATEGORIES[category];
+const items = (await getNews()).filter((n) => n.data.category === category);
+---
+<Base title={`${label} news`} description={`The latest ${label.toLowerCase()} news.`}>
+  <NewsList title={label} intro={`The latest ${label.toLowerCase()} stories.`} items={items} current={category} />
+</Base>

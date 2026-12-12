@@ -1,0 +1,16 @@
+{
+  "name": "reelhouse",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Reelhouse: a movies, news and entertainment website built with Astro.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "new": "node scripts/new-article.mjs"
+  },
+  "dependencies": {
+    "astro": "^7.5.1"
+  }
+}

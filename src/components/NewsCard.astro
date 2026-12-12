@@ -1,0 +1,16 @@
+---
+import NewsArt from './NewsArt.astro';
+import { CATEGORIES } from '../config';
+import { formatDate, type News } from '../lib/content';
+
+interface Props { entry: News }
+const { entry } = Astro.props;
+const d = entry.data;
+---
+<a class="card" href={`/news/${entry.id}`}>
+  <NewsArt entry={entry} />
+  <span class="cat">{CATEGORIES[d.category]}</span>
+  <h3>{d.title}</h3>
+  <p>{d.description}</p>
+  <span class="small"><time datetime={d.date.toISOString()}>{formatDate(d.date)}</time>{d.draft && ' · Draft'}</span>
+</a>

@@ -1,0 +1,10 @@
+---
+import Base from '../../layouts/Base.astro';
+import NewsList from '../../components/NewsList.astro';
+import { getNews } from '../../lib/content';
+
+const items = await getNews();
+---
+<Base title="News" description="The latest entertainment news: movies, TV, music and celebrity.">
+  <NewsList title="News" intro="Every story, newest first." items={items} />
+</Base>
